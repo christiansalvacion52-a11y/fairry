@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>loml 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #ffd6e8, #ffeef5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* FLOATING HEARTS */
+.hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.heart {
+  position: absolute;
+  bottom: -50px;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+}
+
+/* SPARKLES */
+.sparkle {
+  position: absolute;
+  animation: sparkle 1.5s linear forwards;
+}
+@keyframes sparkle {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* CARD */
+.card {
+  background: white;
+  width: 90%;
+  max-width: 360px;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+  text-align: center;
+  z-index: 2;
+  position: relative;
+}
+
+h1 { color: #ff4d88; }
+.hidden { display: none; }
+
+/* PIN DISPLAY */
+.pin-display {
+  font-size: 28px;
+  letter-spacing: 4px;
+  border: 2px dashed #ff99bb;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+/* KEYPAD */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.keypad button {
+  padding: 15px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  background: #ffb3cc;
+  color: white;
+  cursor: pointer;
+}
+
+.clear {
+  grid-column: span 3;
+  background: #ff4d88;
+}
+
+/* BUTTONS */
+.btn {
+  margin-top: 15px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 25px;
+  background: #ff4d88;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* BOUNCY */
+.bouncy:active {
+  animation: bounce 0.25s ease;
+}
+@keyframes bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.9); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* SHAKE */
+.shake {
+  animation: shake 0.3s;
+}
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+/* HEARTBEAT */
+.heartbeat {
+  animation: heartbeat 1s infinite;
+}
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.1); }
+  40% { transform: scale(1); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<!-- START -->
+<div class="card" id="start">
+  <h1 class="bouncy">hellooo lablabb 💕</h1>
+  <p>I made something special for you</p>
+  <button class="btn bouncy" onclick="goToPuzzle()">Start 💌</button>
+</div>
+
+<!-- PUZZLE -->
+<div class="card hidden" id="puzzle">
+  <h1 class="bouncy">When did we start dating?</h1>
+  <p>(MM/DD/YYYY)</p>
+
+  <div class="pin-display" id="pinDisplay"></div>
+
+  <div class="keypad">
+    <button class="bouncy" onclick="addNum('1')">1</button>
+    <button class="bouncy" onclick="addNum('2')">2</button>
+    <button class="bouncy" onclick="addNum('3')">3</button>
+    <button class="bouncy" onclick="addNum('4')">4</button>
+    <button class="bouncy" onclick="addNum('5')">5</button>
+    <button class="bouncy" onclick="addNum('6')">6</button>
+    <button class="bouncy" onclick="addNum('7')">7</button>
+    <button class="bouncy" onclick="addNum('8')">8</button>
+    <button class="bouncy" onclick="addNum('9')">9</button>
+    <button class="bouncy" onclick="addNum('0')">0</button>
+    <button class="bouncy" onclick="checkPin()">✔</button>
+    <button class="clear bouncy" onclick="clearPin()">Clear</button>
+  </div>
+</div>
+
+<!-- CELEBRATE -->
+<div class="card hidden" id="celebrate">
+  <h1>YEEY 🎉</h1>
+  <p>You are really the loml my fairy 😁</p>
+  <p><strong>Will you be my Valentine?</strong></p>
+
+  <button class="btn bouncy heartbeat" onclick="yes()">Yes 💖</button>
+  <button class="btn bouncy" id="noBtn" onmouseover="moveNo()">No 😭</button>
+</div>
+
+<!-- FINAL -->
+<div class="card hidden" id="final">
+  <h1>I knew it whwhewheh 😍</h1>
+  <p>You just made me the happiest person I love you lablabb 💕</p>
+</div>
+
+<script>
+let pin = "";
+const correctPin = "12/18/2025";
+
+/* FLOW */
+function hideAll() {
+  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+}
+
+function goToPuzzle() {
+  hideAll();
+  puzzle.classList.remove("hidden");
+}
+
+/* AUTO FORMAT MM/DD/YYYY */
+function addNum(num) {
+  if (pin.length >= 10) return;
+
+  pin += num;
+
+  if (pin.length === 2 || pin.length === 5) {
+    pin += "/";
+  }
+
+  pinDisplay.innerText = pin;
+  sparkle();
+}
+
+function clearPin() {
+  pin = "";
+  pinDisplay.innerText = "";
+}
+
+function checkPin() {
+  if (pin === correctPin) {
+    hideAll();
+    celebrate.classList.remove("hidden");
+  } else {
+    puzzle.classList.add("shake");
+    setTimeout(() => puzzle.classList.remove("shake"), 300);
+    clearPin();
+  }
+}
+
+function yes() {
+  hideAll();
+  final.classList.remove("hidden");
+}
+
+/* MOVING NO */
+function moveNo() {
+  const btn = noBtn;
+  btn.style.transform = `translate(${Math.random()*120-60}px, ${Math.random()*60-30}px)`;
+}
+
+/* HEARTS */
+const heartEmojis = ["💖","💕","💗","💘","💓","❤️"];
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = 16 + Math.random() * 24 + "px";
+  heart.style.animationDuration = 4 + Math.random() * 4 + "s";
+  hearts.appendChild(heart);
+  setTimeout(() => heart.remove(), 8000);
+}, 300);
+
+/* SPARKLES */
+function sparkle() {
+  const s = document.createElement("div");
+  s.className = "sparkle";
+  s.innerText = "✨";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = Math.random() * 100 + "vh";
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1500);
+}
+</script>
+
+</body>
+</html>
